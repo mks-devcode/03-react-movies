@@ -1,0 +1,58 @@
+import css from "./App.module.css";
+import SearchBar from "../SearchBar/SearchBar";
+import toast, { Toaster } from "react-hot-toast";
+import { fetchMovies } from "../../services/movieService";
+import { useState } from "react";
+import type { Movie } from "../../types/movie";
+import MovieGrid from "../MovieGrid/MovieGrid";
+import Loader from "../Loader/Loader";
+import ErrorMessage from "../ErrorMessage/ErrorMessage";
+
+export default function App() {
+  const [movies, setMovies] = useState<Movie[]>([]);
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [isError, setIsError] = useState<boolean>(false);
+
+  const handleSearch = async (data: string) => {
+    try {
+      setMovies([]);
+      setIsError(false);
+      setIsLoading(true);
+      const requestMovies = await fetchMovies(data);
+
+      if (requestMovies.length === 0) {
+        toast("No movies found for your request.", {
+          style: {
+            borderRadius: "10px",
+            background: "#333",
+            color: "#fff",
+          },
+        });
+        return;
+      }
+      console.log(movies);
+      console.log(data);
+      console.log(requestMovies);
+      setMovies(requestMovies);
+      console.log(movies);
+    } catch {
+      setIsError(true);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  const handleMovieSelect = (id: number) => {
+    console.log(id);
+  };
+  return (
+    <div className={css.app}>
+      <SearchBar onSubmit={handleSearch} />
+      {isLoading && <Loader />}
+      {isError && <ErrorMessage />}
+      <Toaster />
+      {movies.length > 0 && (
+        <MovieGrid movies={movies} onSelect={handleMovieSelect} />
+      )}
+    </div>
+  );
+}

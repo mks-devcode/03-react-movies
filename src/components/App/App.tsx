@@ -41,11 +41,8 @@ export default function App() {
       setIsLoading(false);
     }
   };
-  const handleMovieSelect = (id: number) => {
-    const idMovie = movies.find((movie) => movie.id === id);
-    if (idMovie) {
-      setSelectedMovie(idMovie);
-    }
+  const handleMovieSelect = (movie: Movie) => {
+    setSelectedMovie(movie);
   };
   return (
     <div className={css.app}>

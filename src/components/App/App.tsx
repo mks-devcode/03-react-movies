@@ -7,11 +7,15 @@ import type { Movie } from "../../types/movie";
 import MovieGrid from "../MovieGrid/MovieGrid";
 import Loader from "../Loader/Loader";
 import ErrorMessage from "../ErrorMessage/ErrorMessage";
+import MovieModal from "../MovieModal/MovieModal";
 
 export default function App() {
   const [movies, setMovies] = useState<Movie[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
+  const [selectedMovie, setSelectedMovie] = useState<Movie | null>(null);
+
+  const closeModal = () => setSelectedMovie(null);
 
   const handleSearch = async (data: string) => {
     try {
@@ -30,11 +34,7 @@ export default function App() {
         });
         return;
       }
-      console.log(movies);
-      console.log(data);
-      console.log(requestMovies);
       setMovies(requestMovies);
-      console.log(movies);
     } catch {
       setIsError(true);
     } finally {
@@ -42,7 +42,10 @@ export default function App() {
     }
   };
   const handleMovieSelect = (id: number) => {
-    console.log(id);
+    const idMovie = movies.find((movie) => movie.id === id);
+    if (idMovie) {
+      setSelectedMovie(idMovie);
+    }
   };
   return (
     <div className={css.app}>
@@ -52,6 +55,9 @@ export default function App() {
       <Toaster />
       {movies.length > 0 && (
         <MovieGrid movies={movies} onSelect={handleMovieSelect} />
+      )}
+      {selectedMovie && (
+        <MovieModal movie={selectedMovie} onClose={closeModal} />
       )}
     </div>
   );
